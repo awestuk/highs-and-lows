@@ -28,3 +28,10 @@ test('Opposite imbalances build different pressure patterns from a level start',
   assert.equal(budget(5, -5, -2, 1).kind, 'High');
   assert.ok(budget(5, -5, -2, 1).change < 0);
 });
+test('Pressure tendency and pressure relative to nearby air are independent', () => {
+  const b = budget(2, 5, 2, 0.5);
+  assert.equal(b.kind, 'Low');
+  assert.equal(b.change, 1.5);
+  assert.equal(b.vertical, 3.5);
+  assert.equal(budget(0, 0, 0, 1).vertical, 0);
+});

@@ -25,6 +25,7 @@ function pick(i) {
 function update() {
   state = budget(current, lower, upper, fraction);
   const { centre, outer, vertical, kind, change } = state;
+  if (!lifted && motion.matches) lift = 0;
   const preset = cases[current];
   set(
     'lesson',
@@ -65,12 +66,12 @@ function update() {
   set(
     'why',
     lifted
-      ? 'The ringed air has moved up inside the column. No extra air crossed the sides, so lifting it alone adds nothing to the barometer reading.'
+      ? 'The clock is paused. We lifted air inside the column without changing its mass. Once pressure settles, the barometer reads the same.'
       : (vertical > 0
           ? 'Air rises and cools. ' +
             (weather === 1
               ? 'This air is too dry to form cloud in the example.'
-              : 'Here it reaches its dew point and forms cloud.')
+              : 'Here we assume enough lift to reach the dew point and form cloud.')
           : vertical < 0
             ? 'Air sinks and warms. ' +
               (weather === 2
@@ -249,16 +250,19 @@ function map(t) {
     if (!dir) continue;
     for (let i = 0; i < 10; i++) {
       // Clockwise about a high and anticlockwise about a low, on a y-down canvas.
-      let a = t * dir * (0.11 + intensity * 0.32) + (i * tau) / 10 + j * 0.61;
+      // Follow the arrows across isobars as well as around the centre.
+      const phase = (t * (0.11 + intensity * 0.32) + i * 0.618 + j * 0.411) % 1;
+      const radius = r * Math.exp(dir * 0.25 * (phase - 0.5));
+      const a = dir * phase + (i * tau) / 10 + j * 0.61;
       c.save();
-      c.translate(x + Math.cos(a) * r * 1.27, y + Math.sin(a) * r);
+      c.translate(x + Math.cos(a) * radius * 1.27, y + Math.sin(a) * radius);
       c.rotate(
         Math.atan2(
           dir * (Math.cos(a) + 0.25 * Math.sin(a)),
           dir * (-Math.sin(a) + 0.25 * Math.cos(a)) * 1.27,
         ),
       );
-      c.globalAlpha = intensity * 0.8 + 0.2;
+      c.globalAlpha = (intensity * 0.8 + 0.2) * Math.min(1, phase * 7, (1 - phase) * 7);
       let u = sz * 0.032;
       path(
         c,
@@ -275,12 +279,16 @@ function map(t) {
     if (dir && j % 2 === 0)
       pill(c, blend(state.centre, state.outer, j / 4).toFixed(1), x, y - r, '#153953', '#fff', 11);
   }
-  text(c, 'SURFACE WIND   /   UK', 14, 19, '#c1ecf4', 10, 'left', 740);
+  text(c, 'TYPICAL UK WIND', 14, 19, '#c1ecf4', 10, 'left', 740);
   text(c, dir > 0 ? 'H' : dir < 0 ? 'L' : '=', x, y - 9, 'white', sz * 0.12, 'center', 780);
   text(c, state.centre.toFixed(1) + ' hPa', x, y + sz * 0.062, '#f1ffff', 12);
   text(
     c,
-    dir > 0 ? 'Clockwise and outwards' : dir < 0 ? 'Anticlockwise and inwards' : 'No pressure contrast',
+    dir > 0
+      ? 'Clockwise and outwards'
+      : dir < 0
+        ? 'Anticlockwise and inwards'
+        : 'No pressure contrast here',
     x,
     h - 16,
     '#e1fafa',
@@ -320,6 +328,7 @@ $('play').onclick = () => {
 };
 $('progress').oninput = (e) => {
   running = false;
+  lifted = false;
   fraction = e.target.value / 360;
   update();
 };
