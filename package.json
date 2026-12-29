@@ -1,0 +1,8 @@
+{
+  "name": "highs-and-lows",
+  "private": true,
+  "scripts": {
+    "build": "node build.cjs",
+    "test": "node build.cjs && node --test test.cjs"
+  }
+}

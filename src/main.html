@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en-GB">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width,initial-scale=1" />
+    <title>Highs and Lows · Weather School</title>
+    <style>
+      /*STYLE*/
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap">
+        <div class="brand">
+          <div class="logo">
+            <svg
+              viewBox="0 0 32 32"
+              stroke="currentColor"
+              stroke-width="2.3"
+              stroke-linejoin="round"
+              stroke-linecap="round"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path d="M3 12c4-9 16-12 23-4s-2 19-11 17S6 12 14 11s7 8 2 7M3 21q2 6 11 8" />
+            </svg>
+          </div>
+          <div>
+            <small>Weather School</small>
+            <h1>Highs and Lows</h1>
+          </div>
+        </div>
+        <button id="notes" aria-haspopup="dialog">Field notes</button>
+      </div>
+    </header>
+    <main>
+      <nav id="days" class="tabs" aria-label="Pressure experiments"></nav>
+      <section class="card">
+        <div class="compare">
+          <div class="scene">
+            <canvas
+              id="section"
+              aria-label="Cross-section showing how air moves into and out of the central column"
+            ></canvas>
+          </div>
+          <div class="scene">
+            <canvas id="map" aria-label="Northern Hemisphere surface wind and pressure contours"></canvas>
+          </div>
+        </div>
+        <div class="strip">
+          <div><span>Centre</span><b id="centre"></b></div>
+          <div><span>Nearby</span><b id="near"></b></div>
+          <div><span>Change</span><b id="trend"></b></div>
+          <div><span>Vertical motion</span><b id="vertical"></b></div>
+        </div>
+        <div class="controls">
+          <button class="primary" id="play">▶ Run 6 hours</button
+          ><input
+            id="progress"
+            aria-label="Time from start, in minutes"
+            type="range"
+            min="0"
+            max="360"
+            step="1"
+          /><b id="time"></b><button id="lift">Lift the same air</button>
+        </div>
+        <div class="callout"><b id="status"></b> <span id="why"></span></div>
+      </section>
+      <section class="card panel">
+        <div class="split">
+          <h2>Balance the air column</h2>
+          <button class="plain" id="reset">Reset experiment</button>
+        </div>
+        <p id="lesson"></p>
+        <div class="grid">
+          <div>
+            <label
+              >Near the surface <output id="lowOut"></output
+              ><input id="low" type="range" min="-6" max="6" step=".5"
+            /></label>
+            <div class="split hint"><span>Outwards</span><span>Inwards</span></div>
+          </div>
+          <div>
+            <label
+              >High above <output id="highOut"></output
+              ><input id="high" type="range" min="-6" max="6" step=".5"
+            /></label>
+            <div class="split hint"><span>Inwards</span><span>Outwards</span></div>
+          </div>
+          <div>
+            <label for="moisture">Air near the ground</label
+            ><select id="moisture">
+              <option>Moist air</option>
+              <option>Dry air</option>
+              <option>Cold, damp winter air</option>
+            </select>
+          </div>
+        </div>
+        <p class="hint">
+          Each slider shows mass transferred in six hours, expressed as the equivalent change in pressure.
+          Switch your settings to compare six-hour experiments from the same starting pressure.
+        </p>
+        <div class="split challenge">
+          <div>
+            <small>Try it</small>
+            <h3>Can air rise while the pressure stays steady?</h3>
+            <p id="feedback"></p>
+          </div>
+          <button id="balance">Show a solution</button>
+        </div>
+        <details>
+          <summary>Where did the first low come from?</summary>
+          <p>
+            Large temperature contrasts between air masses help drive a fast ribbon of upper wind called
+            the jet stream. Where that flow changes speed or curves, it can carry more air away overhead
+            than arrives. If the air below cannot replace it all, surface pressure starts falling. The new
+            pressure differences drive winds, and Earth’s rotation turns them. Try <b>Build a low</b> and
+            watch the centre separate from its surroundings.
+          </p>
+          <p>
+            <b>Try the jet stream experiment.</b> Look down on the upper winds. The blue side is colder
+            and the gold side is warmer. The band of strong winds can develop along that temperature
+            contrast. Vary how much air is carried away on one side of the jet and watch the pressure
+            respond.
+          </p>
+          <canvas id="jet" aria-label="Top view of the upper wind along a temperature boundary"></canvas
+          ><label
+            >Extra export aloft over six hours <output id="excess"></output
+            ><input id="jetFlow" type="range" min="0" max="4" step=".5" value="0"
+          /></label>
+          <p id="jetNote"></p>
+          <p class="hint">
+            This separate example fixes surface inflow at 2 hPa and starts at 1013 hPa. The marked area is
+            an illustration of divergence, not a way to diagnose it from the shape of a jet alone.
+          </p>
+          <p>
+            In the Northern Hemisphere, the turning is to the right of the moving air. Aloft, wind often
+            flows roughly along lines of equal pressure, or isobars. Surface friction slows the wind and
+            lets it cross those lines towards lower pressure. The circulation reverses in the Southern
+            Hemisphere.
+          </p>
+        </details>
+      </section>
+    </main>
+    <footer>
+      <span>Illustrative UK weather · For learning only</span><span>Never use for flight planning</span>
+    </footer>
+    <dialog id="guide">
+      <div class="split">
+        <h2>What does a barometer measure?</h2>
+        <button id="close">Close</button>
+      </div>
+      <p>
+        Think of a square metre of ground with a column of air above it. After the air settles, the
+        pressure is approximately the weight of that air divided by the area. Every extra 10.2 kg over the
+        square metre adds about 1 hPa. Lift some of the same air inside the column and the weight barely
+        changes.
+      </p>
+      <h3>Three different questions</h3>
+      <p>
+        <b>High or low?</b> Compare your pressure to places around you at the same elevation.
+        <b>Rising or falling pressure?</b> Compare readings at the same site over time.
+        <b>Rising or sinking air?</b> Look at how air flows in and out at different levels. You cannot
+        tell from a barometer alone.
+      </p>
+      <h3>What happens to the weather?</h3>
+      <p>
+        Rising air expands and cools. A cloud can appear if it reaches its dew point. Sinking air
+        compresses and warms, reducing relative humidity. On a calm winter night a high can still trap fog
+        beneath warmer air.
+      </p>
+      <h3>How to read this experiment</h3>
+      <p>
+        The map shows typical surface wind for the pressure pattern, looking down. The side view shows two
+        equal-area columns exchanging mass, with the nearby column split across the sides. Arrows in the
+        middle represent vertical transfer. Each layer takes half the net mass change, a teaching
+        assumption that closes the budget. These are six-hour average transfers, not measured vertical
+        speeds. The map responds to pressure alone. Custom transfers can temporarily oppose its typical
+        flow.
+      </p>
+      <p>
+        <a
+          target="_blank"
+          rel="noopener"
+          href="https://weather.metoffice.gov.uk/learn-about/weather/how-weather-works/high-and-low-pressure"
+          >Met Office · Highs and lows</a
+        >
+        ·
+        <a
+          href="https://www.weather.gov/source/zhu/ZHU_Training_Page/Miscellaneous/Divergence/divergence.html"
+          target="_blank"
+          rel="noopener"
+          >NWS · Convergence and divergence</a
+        >
+        ·
+        <a
+          href="https://weather.metoffice.gov.uk/learn-about/weather/types-of-weather/wind/what-is-the-jet-stream"
+          target="_blank"
+          rel="noopener"
+          >The jet stream</a
+        >
+      </p>
+    </dialog>
+    <script>
+      /*SCRIPT*/
+    </script>
+  </body>
+</html>
